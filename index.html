@@ -76,7 +76,7 @@ function payNow() {
     return;
   }
 
-  // Force correct format
+  // Fix phone format
   if (phone.startsWith("0")) {
     phone = "254" + phone.substring(1);
   }
@@ -89,27 +89,30 @@ function payNow() {
     live: true
   });
 
-  intaSend.collect({
+  // ✅ CORRECT METHOD
+  intaSend.pay({
     amount: amount,
     currency: "KES",
     phone_number: phone,
     email: "test@test.com",
     first_name: "Alicia",
     last_name: "User",
-    host: window.location.origin,
     narrative: "Payment Test"
-  })
-  .on("COMPLETE", function () {
+  });
+
+  // ✅ EVENTS
+  intaSend.on("COMPLETE", function () {
     document.getElementById("msg").innerText = "✅ Payment Successful!";
-  })
-  .on("FAILED", function () {
+  });
+
+  intaSend.on("FAILED", function () {
     document.getElementById("msg").innerText = "❌ Payment Failed";
-  })
-  .on("IN-PROGRESS", function () {
+  });
+
+  intaSend.on("IN-PROGRESS", function () {
     document.getElementById("msg").innerText = "📲 Check your phone...";
   });
 }
 </script>
-
 </body>
 </html>
