@@ -4,12 +4,13 @@
   <title>M-Pesa Payment</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <!-- IntaSend SDK -->
   <script src="https://unpkg.com/intasend-inlinejs-sdk@3.0.0/build/intasend-inline.js"></script>
 
   <style>
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
+      font-family: Arial;
       background: linear-gradient(135deg, #00b894, #0984e3);
       display: flex;
       justify-content: center;
@@ -19,18 +20,12 @@
 
     .card {
       background: white;
-      padding: 30px;
+      padding: 25px;
       border-radius: 15px;
       width: 90%;
       max-width: 350px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
       text-align: center;
-      animation: fadeIn 0.6s ease;
-    }
-
-    h2 {
-      margin-bottom: 20px;
-      color: #333;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     }
 
     input {
@@ -39,7 +34,6 @@
       margin: 10px 0;
       border-radius: 8px;
       border: 1px solid #ccc;
-      font-size: 16px;
     }
 
     button {
@@ -50,38 +44,11 @@
       border: none;
       border-radius: 8px;
       font-size: 16px;
-      cursor: pointer;
-      transition: 0.3s;
     }
 
-    button:hover {
-      background: #019875;
-    }
-
-    #message {
-      margin-top: 15px;
+    #msg {
+      margin-top: 10px;
       font-size: 14px;
-      color: #555;
-    }
-
-    .loader {
-      display: none;
-      margin: 10px auto;
-      border: 4px solid #f3f3f3;
-      border-top: 4px solid #00b894;
-      border-radius: 50%;
-      width: 25px;
-      height: 25px;
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-      100% { transform: rotate(360deg); }
-    }
-
-    @keyframes fadeIn {
-      from {opacity: 0; transform: translateY(20px);}
-      to {opacity: 1; transform: translateY(0);}
     }
   </style>
 </head>
@@ -91,57 +58,55 @@
 <div class="card">
   <h2>Pay with M-Pesa</h2>
 
-  <input type="text" id="phone" placeholder="2547XXXXXXXX">
-  <input type="number" id="amount" placeholder="Enter Amount">
+  <input id="phone" placeholder="2547XXXXXXXX">
+  <input id="amount" placeholder="Amount">
 
-  <button onclick="pay()">Pay Now</button>
+  <button onclick="payNow()">Pay Now</button>
 
-  <div class="loader" id="loader"></div>
-
-  <p id="message"></p>
+  <p id="msg"></p>
 </div>
 
 <script>
-function pay() {
-  let phone = document.getElementById("phone").value;
-  let amount = document.getElementById("amount").value;
+function payNow() {
+  let phone = document.getElementById("phone").value.trim();
+  let amount = document.getElementById("amount").value.trim();
 
   if (!phone || !amount) {
-    document.getElementById("message").innerText = "Please fill all fields";
+    alert("Fill all fields");
     return;
   }
 
-  document.getElementById("loader").style.display = "block";
-  document.getElementById("message").innerText =
-    "You are going to receive M-Pesa prompt...";
+  // Force correct format
+  if (phone.startsWith("0")) {
+    phone = "254" + phone.substring(1);
+  }
 
-  new window.IntaSend({
+  document.getElementById("msg").innerText =
+    "Opening payment popup...";
+
+  const intaSend = new window.IntaSend({
     publicAPIKey: "ISPubKey_live_7925dd2f-cee4-40d9-8307-7c86a4167282",
     live: true
-  })
-  .collect({
+  });
+
+  intaSend.collect({
     amount: amount,
     currency: "KES",
     phone_number: phone,
-    email: "test@email.com",
-    first_name: "Customer",
+    email: "test@test.com",
+    first_name: "Alicia",
     last_name: "User",
     host: window.location.origin,
-    narrative: "Payment to Alicia"
+    narrative: "Payment Test"
   })
-  .on("COMPLETE", (results) => {
-    document.getElementById("loader").style.display = "none";
-    document.getElementById("message").innerText =
-      "✅ Payment Successful!";
+  .on("COMPLETE", function () {
+    document.getElementById("msg").innerText = "✅ Payment Successful!";
   })
-  .on("FAILED", (results) => {
-    document.getElementById("loader").style.display = "none";
-    document.getElementById("message").innerText =
-      "❌ Payment Failed. Try again.";
+  .on("FAILED", function () {
+    document.getElementById("msg").innerText = "❌ Payment Failed";
   })
-  .on("IN-PROGRESS", () => {
-    document.getElementById("message").innerText =
-      "📲 Check your phone and enter PIN...";
+  .on("IN-PROGRESS", function () {
+    document.getElementById("msg").innerText = "📲 Check your phone...";
   });
 }
 </script>
