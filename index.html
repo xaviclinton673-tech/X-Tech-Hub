@@ -4,8 +4,8 @@
   <title>M-Pesa Payment</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- IntaSend SDK -->
-  <script src="https://unpkg.com/intasend-inlinejs-sdk@3.0.0/build/intasend-inline.js"></script>
+  <!-- ✅ Latest IntaSend SDK -->
+  <script src="https://unpkg.com/intasend-inlinejs-sdk@latest/build/intasend-inline.js"></script>
 
   <style>
     body {
@@ -28,12 +28,17 @@
       box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     }
 
+    h2 {
+      margin-bottom: 15px;
+    }
+
     input {
       width: 100%;
       padding: 12px;
       margin: 10px 0;
       border-radius: 8px;
       border: 1px solid #ccc;
+      font-size: 16px;
     }
 
     button {
@@ -44,11 +49,13 @@
       border: none;
       border-radius: 8px;
       font-size: 16px;
+      cursor: pointer;
     }
 
     #msg {
       margin-top: 10px;
       font-size: 14px;
+      color: #333;
     }
   </style>
 </head>
@@ -59,7 +66,7 @@
   <h2>Pay with M-Pesa</h2>
 
   <input id="phone" placeholder="2547XXXXXXXX">
-  <input id="amount" placeholder="Amount">
+  <input id="amount" type="number" placeholder="Enter Amount">
 
   <button onclick="payNow()">Pay Now</button>
 
@@ -72,47 +79,48 @@ function payNow() {
   let amount = document.getElementById("amount").value.trim();
 
   if (!phone || !amount) {
-    alert("Fill all fields");
+    alert("Please fill all fields");
     return;
   }
 
-  // Fix phone format
+  // ✅ Fix Kenyan phone format automatically
   if (phone.startsWith("0")) {
     phone = "254" + phone.substring(1);
   }
 
-  document.getElementById("msg").innerText =
-    "Opening payment popup...";
+  document.getElementById("msg").innerText = "Opening payment popup...";
 
   const intaSend = new window.IntaSend({
     publicAPIKey: "ISPubKey_live_7925dd2f-cee4-40d9-8307-7c86a4167282",
     live: true
   });
 
-  // ✅ CORRECT METHOD
-  intaSend.pay({
+  // ✅ PAYMENT REQUEST
+  intaSend.collect({
     amount: amount,
     currency: "KES",
     phone_number: phone,
     email: "test@test.com",
     first_name: "Alicia",
     last_name: "User",
+    host: window.location.origin,
     narrative: "Payment Test"
   });
 
   // ✅ EVENTS
-  intaSend.on("COMPLETE", function () {
+  intaSend.on("COMPLETE", () => {
     document.getElementById("msg").innerText = "✅ Payment Successful!";
   });
 
-  intaSend.on("FAILED", function () {
+  intaSend.on("FAILED", () => {
     document.getElementById("msg").innerText = "❌ Payment Failed";
   });
 
-  intaSend.on("IN-PROGRESS", function () {
-    document.getElementById("msg").innerText = "📲 Check your phone...";
+  intaSend.on("IN-PROGRESS", () => {
+    document.getElementById("msg").innerText = "📲 Check your phone to complete payment...";
   });
 }
 </script>
+
 </body>
 </html>
